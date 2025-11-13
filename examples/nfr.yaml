@@ -1,0 +1,87 @@
+application_name: "ecommerce-platform"
+sla_tier: "premium"
+
+critical_services:
+  - "api-gateway"
+  - "payment-service"
+  - "order-service"
+
+objectives:
+  # Latency requirements
+  - metric: "latency"
+    target_value: 200
+    unit: "ms"
+    percentile: 95
+    window: "30d"
+    service: "api-gateway"
+  
+  - metric: "latency"
+    target_value: 100
+    unit: "ms"
+    percentile: 95
+    window: "30d"
+    service: "product-service"
+  
+  - metric: "latency"
+    target_value: 500
+    unit: "ms"
+    percentile: 95
+    window: "30d"
+    service: "order-service"
+  
+  - metric: "latency"
+    target_value: 1000
+    unit: "ms"
+    percentile: 95
+    window: "30d"
+    service: "payment-service"
+  
+  # Error rate requirements
+  - metric: "error_rate"
+    target_value: 0.1
+    unit: "%"
+    window: "30d"
+    service: "api-gateway"
+  
+  - metric: "error_rate"
+    target_value: 0.5
+    unit: "%"
+    window: "30d"
+    service: "product-service"
+  
+  - metric: "error_rate"
+    target_value: 0.1
+    unit: "%"
+    window: "30d"
+    service: "order-service"
+  
+  - metric: "error_rate"
+    target_value: 0.05
+    unit: "%"
+    window: "30d"
+    service: "payment-service"
+  
+  # Availability requirements
+  - metric: "availability"
+    target_value: 99.9
+    unit: "%"
+    window: "30d"
+    service: "api-gateway"
+  
+  - metric: "availability"
+    target_value: 99.95
+    unit: "%"
+    window: "30d"
+    service: "payment-service"
+  
+  # Throughput requirements
+  - metric: "throughput"
+    target_value: 1000
+    unit: "req/s"
+    window: "30d"
+    service: "api-gateway"
+
+metadata:
+  compliance: "PCI-DSS"
+  data_retention: "90d"
+

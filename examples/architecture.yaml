@@ -1,0 +1,92 @@
+application_name: "ecommerce-platform"
+environment: "production"
+
+services:
+  - name: "api-gateway"
+    service_type: "api"
+    replicas: 3
+    endpoints:
+      - "/api/v1/products"
+      - "/api/v1/orders"
+      - "/api/v1/users"
+    dependencies:
+      - target_service: "product-service"
+        dependency_type: "http"
+        critical: true
+        timeout_ms: 500
+      - target_service: "order-service"
+        dependency_type: "http"
+        critical: true
+        timeout_ms: 1000
+    metadata:
+      load_balancer: "nginx"
+  
+  - name: "product-service"
+    service_type: "api"
+    replicas: 2
+    endpoints:
+      - "/api/v1/products"
+    dependencies:
+      - target_service: "product-db"
+        dependency_type: "database"
+        critical: true
+      - target_service: "redis-cache"
+        dependency_type: "cache"
+        critical: false
+    database: "product-db"
+    cache: "redis-cache"
+  
+  - name: "order-service"
+    service_type: "api"
+    replicas: 2
+    endpoints:
+      - "/api/v1/orders"
+    dependencies:
+      - target_service: "order-db"
+        dependency_type: "database"
+        critical: true
+      - target_service: "payment-service"
+        dependency_type: "http"
+        critical: true
+        timeout_ms: 2000
+      - target_service: "notification-queue"
+        dependency_type: "kafka"
+        critical: false
+    database: "order-db"
+    queue: "notification-queue"
+  
+  - name: "payment-service"
+    service_type: "api"
+    replicas: 2
+    endpoints:
+      - "/api/v1/payments"
+    dependencies:
+      - target_service: "payment-db"
+        dependency_type: "database"
+        critical: true
+    database: "payment-db"
+  
+  - name: "product-db"
+    service_type: "database"
+    replicas: 1
+  
+  - name: "order-db"
+    service_type: "database"
+    replicas: 1
+  
+  - name: "payment-db"
+    service_type: "database"
+    replicas: 1
+  
+  - name: "redis-cache"
+    service_type: "cache"
+    replicas: 2
+  
+  - name: "notification-queue"
+    service_type: "queue"
+    replicas: 1
+
+metadata:
+  region: "us-east-1"
+  team: "platform-engineering"
+
